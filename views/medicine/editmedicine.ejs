@@ -1,0 +1,393 @@
+﻿<div id="editMedicineModal" class="medicine-popup" aria-hidden="true">
+  <div class="medicine-popup__backdrop" data-edit-modal-close></div>
+  <div class="medicine-popup__panel medicine-popup__panel--add" role="dialog" aria-modal="true" aria-labelledby="editMedicineTitle">
+    <button class="medicine-popup__close" type="button" data-edit-modal-close aria-label="ปิด">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+
+    <h2 id="editMedicineTitle" class="medicine-popup__title">แก้ไขยา</h2>
+
+    <% const validMedicineUnitsForEdit = (Array.isArray(medicineunits) ? medicineunits : []).filter((unitItem) => String(unitItem?.name || '').trim()); %>
+    <% const validBrannameMedicinesForEdit = (Array.isArray(brandnames) ? brandnames : []).filter((brandItem) => String(brandItem?.name || '').trim()); %>
+    <form id="editMedicineForm" class="medicine-add-form" action="/medicines" method="POST" enctype="multipart/form-data">
+      <div class="medicine-add-form__left">
+        <label class="medicine-upload-box" for="editMedicineImage">
+          <input id="editMedicineImage" name="image" type="file" accept=".png,.jpg,.jpeg" hidden>
+          <img id="editMedicinePreview" class="medicine-upload-preview" alt="preview" hidden>
+          <span class="medicine-upload-icon material-symbols-outlined" aria-hidden="true">upload</span>
+          <span class="medicine-upload-text">อัปโหลดรูปยา</span>
+        </label>
+      </div>
+
+      <div class="medicine-add-form__right">
+        <div class="medicine-add-grid">
+          <div class="field">
+            <label for="editGenericNameTh">ชื่อสามัญ (ไทย)</label>
+            <input id="editGenericNameTh" type="text" name="genericNameTh" maxlength="100" required placeholder="ชื่อสามัญ (ไทย)">
+            <span class="char-counter">0/100</span>
+          </div>
+
+          <div class="field">
+            <label for="editGenericNameEn">ชื่อสามัญ (อังกฤษ)</label>
+            <input id="editGenericNameEn" type="text" name="genericNameEn" maxlength="100" required placeholder="ชื่อสามัญ (อังกฤษ)">
+            <span class="char-counter">0/100</span>
+          </div>
+
+          <div class="field">
+            <label for="editBrandName">ยี่ห้อ</label>
+            <div class="select-with-action">
+              <select id="editBrandName" name="brandName">
+                <option value="">ไม่ระบุยี่ห้อ</option>
+                <% if (validBrannameMedicinesForEdit.length) { %>
+                  <% validBrannameMedicinesForEdit.forEach((brandItem) => { %>
+                    <% const brandName = String(brandItem.name).trim(); %>
+                    <option value="<%= brandName %>"><%= brandName %></option>
+                  <% }) %>
+                <% } %>
+              </select>
+              <a href="#" class="add-link" id="openBrandnameModalFromEdit">+เพิ่มยี่ห้อยา</a>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="editMedicineType">ประเภทยา</label>
+            <div class="select-with-action">
+              <select id="editMedicineType" name="medicineType" required>
+                <option value="" disabled selected>เลือกประเภทยา</option>
+                <% if (Array.isArray(medicinetypes) && medicinetypes.length) { %>
+                  <% medicinetypes.forEach((type) => { %>
+                    <option value="<%= type.medtype %>"><%= type.medtype %></option>
+                  <% }) %>
+                <% } %>
+              </select>
+              <a href="#" class="add-link" id="openTypeModalFromEdit">+เพิ่มประเภทยา</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="medicine-add-inline">
+          <div class="field">
+            <label for="editMedicineUnit">หน่วย/ปริมาตร</label>
+            <div class="select-with-action">
+              <select id="editMedicineUnit" name="unit" required>
+                <option value="" disabled selected>เลือกหน่วย/ปริมาตร</option>
+                <% if (validMedicineUnitsForEdit.length) { %>
+                  <% validMedicineUnitsForEdit.forEach((unitItem) => { %>
+                    <option value="<%= String(unitItem.name).trim() %>"><%= String(unitItem.name).trim() %></option>
+                  <% }) %>
+                <% } else { %>
+                  <option value="" disabled>ไม่มีข้อมูลหน่วย</option>
+                <% } %>
+              </select>
+              <a href="#" class="add-link" id="openUnitModalFromEdit">+เพิ่มหน่วยยา</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="editDescription">รายละเอียด</label>
+          <textarea id="editDescription" name="description" maxlength="500" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+          <span class="char-counter">0/500</span>
+        </div>
+
+        <div class="medicine-add-actions">
+          <button id="editDeleteMedicineBtn" class="medicine-btn medicine-btn--danger medicine-btn--left" type="button">ลบยา</button>
+          <button class="medicine-btn medicine-btn--ghost" type="button" data-edit-modal-close>ยกเลิก</button>
+          <button class="medicine-btn medicine-btn--primary" type="submit">บันทึก</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="addMedicineModal" class="medicine-popup" aria-hidden="true">
+  <div class="medicine-popup__backdrop" data-add-modal-close></div>
+  <div class="medicine-popup__panel medicine-popup__panel--add" role="dialog" aria-modal="true" aria-labelledby="addMedicineTitle">
+    <button class="medicine-popup__close" type="button" data-add-modal-close aria-label="ปิด">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+
+    <h2 id="addMedicineTitle" class="medicine-popup__title">เพิ่มยา</h2>
+
+    <% const validMedicineUnits = (Array.isArray(medicineunits) ? medicineunits : []).filter((unitItem) => String(unitItem?.name || '').trim()); %>
+    <% const validBrannameMedicines = (Array.isArray(brandnames) ? brandnames : []).filter((brandItem) => String(brandItem?.name || '').trim()); %>
+    <form class="medicine-add-form" action="/medicines/create" method="POST" enctype="multipart/form-data">
+      <div class="medicine-add-form__left">
+        <label class="medicine-upload-box" for="medicineImage">
+          <input id="medicineImage" name="image" type="file" accept=".png,.jpg,.jpeg" hidden>
+          <img id="medicinePreview" class="medicine-upload-preview" alt="preview" hidden>
+          <span class="medicine-upload-icon material-symbols-outlined" aria-hidden="true">upload</span>
+          <span class="medicine-upload-text">อัปโหลดรูปยา</span>
+        </label>
+      </div>
+
+      <div class="medicine-add-form__right">
+        <div class="medicine-add-grid">
+          <div class="field">
+            <label for="addGenericNameTh">ชื่อสามัญ (ไทย)</label>
+            <input id="addGenericNameTh" type="text" name="genericNameTh" maxlength="100" required placeholder="ชื่อสามัญ (ไทย)">
+            <span class="char-counter">0/100</span>
+          </div>
+
+          <div class="field">
+            <label for="addGenericNameEn">ชื่อสามัญ (อังกฤษ)</label>
+            <input id="addGenericNameEn" type="text" name="genericNameEn" maxlength="100" required placeholder="ชื่อสามัญ (อังกฤษ)">
+            <span class="char-counter">0/100</span>
+          </div>
+
+          <div class="field">
+            <label for="medicineBrandName">ยี่ห้อ</label>
+            <div class="select-with-action">
+              <select id="medicineBrandName" name="brandName">
+                <option value="">ไม่ระบุยี่ห้อ</option>
+                <% if (validBrannameMedicines.length) { %>
+                  <% validBrannameMedicines.forEach((brandItem) => { %>
+                    <% const brandName = String(brandItem.name).trim(); %>
+                    <option value="<%= brandName %>"><%= brandName %></option>
+                  <% }) %>
+                <% } %>
+              </select>
+              <a href="#" class="add-link" id="openBrandnameModal">+เพิ่มยี่ห้อยา</a>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="medicineType">ประเภทยา</label>
+            <div class="select-with-action">
+              <select id="medicineType" name="medicineType" required>
+                <option value="" disabled selected>เลือกประเภทยา</option>
+                <% if (Array.isArray(medicinetypes) && medicinetypes.length) { %>
+                  <% medicinetypes.forEach((type) => { %>
+                    <option value="<%= type.medtype %>" data-color="<%= type.color || '#8FB2F1' %>"><%= type.medtype %></option>
+                  <% }) %>
+                <% } %>
+              </select>
+              <a href="#" class="add-link" id="openTypeModal">+เพิ่มประเภทยา</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="medicine-add-inline">
+          <div class="field">
+            <label for="medicineUnit">หน่วย/ปริมาตร</label>
+            <div class="select-with-action">
+              <select id="medicineUnit" name="unit" required>
+                <option value="" disabled selected>เลือกหน่วย/ปริมาตร</option>
+                <% if (validMedicineUnits.length) { %>
+                  <% validMedicineUnits.forEach((unitItem) => { %>
+                    <option value="<%= String(unitItem.name).trim() %>"><%= String(unitItem.name).trim() %></option>
+                  <% }) %>
+                <% } else { %>
+                  <option value="" disabled>ไม่มีข้อมูลหน่วย</option>
+                <% } %>
+              </select>
+              <a href="#" class="add-link" id="openUnitModal">+เพิ่มหน่วยยา</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="addDescription">รายละเอียด</label>
+          <textarea id="addDescription" name="description" maxlength="500" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+          <span class="char-counter">0/500</span>
+        </div>
+
+        <div class="medicine-add-actions">
+          <button class="medicine-btn medicine-btn--ghost" type="button" data-add-modal-close>ยกเลิก</button>
+          <button class="medicine-btn medicine-btn--primary" type="submit">บันทึก</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="brandnameModalOverlay" class="medtype-overlay" hidden></div>
+<div id="brandnameModal" class="medtype-modal" hidden>
+  <div class="medtype-modal__header">
+    <h3 class="medtype-modal__title">จัดการยี่ห้อยา</h3>
+    <button class="medtype-modal__close" id="closeBrandnameModal" type="button" aria-label="ปิด">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <div class="medtype-modal__body">
+    <div class="modal-topbar">
+      <a href="#" class="modal-link" id="toggleAddBrandname">+เพิ่มยี่ห้อยา</a>
+      <span class="modal-divider" aria-hidden="true"></span>
+      <button class="modal-manage" id="toggleManageBrandname" type="button">
+        <i class="fa-solid fa-gear" aria-hidden="true"></i> จัดการ
+      </button>
+      <button class="modal-bulk-delete" id="deleteSelectedBrandnameBtn" type="button" hidden disabled>
+        ลบรายการที่เลือก
+      </button>
+    </div>
+
+    <div id="addBrandnameBox" class="type-add-form" hidden>
+      <input type="text" id="newBrandnameInput" placeholder="ชื่อยี่ห้อยา เช่น Pfizer">
+      <button type="button" id="addBrandnameBtn" class="type-add-btn">เพิ่ม</button>
+    </div>
+
+    <div id="brandnameList" class="type-list">
+      <% if (validBrannameMedicines.length) { %>
+        <% validBrannameMedicines.forEach((brandItem) => { %>
+          <% const brandName = String(brandItem.name).trim(); %>
+          <div class="type-item" data-id="<%= brandItem._id %>" style="--type-color: #d7dbe5;">
+            <div class="type-row">
+              <div class="type-left">
+                <label class="type-info">
+                  <input type="checkbox" class="type-checkbox" aria-label="เลือกยี่ห้อยา">
+                  <span class="type-name"><%= brandName %></span>
+                </label>
+                <button class="type-edit" type="button" aria-label="แก้ไขยี่ห้อยา">
+                  <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="type-actions">
+                <button class="type-delete" data-id="<%= brandItem._id %>" type="button" aria-label="ลบยี่ห้อยา">
+                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div class="type-inline-editor" hidden>
+              <input type="text" class="type-inline-input" placeholder="แก้ไขชื่อยี่ห้อยา">
+              <button type="button" class="type-inline-save">บันทึก</button>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="type-item empty" data-empty="true">
+          <span>ยังไม่มียี่ห้อยา</span>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div id="unitModalOverlay" class="medtype-overlay" hidden></div>
+<div id="unitModal" class="medtype-modal" hidden>
+  <div class="medtype-modal__header">
+    <h3 class="medtype-modal__title">จัดการหน่วย/ปริมาตรยา</h3>
+    <button class="medtype-modal__close" id="closeUnitModal" type="button" aria-label="ปิด">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <div class="medtype-modal__body">
+    <div class="modal-topbar">
+      <a href="#" class="modal-link" id="toggleAddUnit">+เพิ่มหน่วยยา</a>
+      <span class="modal-divider" aria-hidden="true"></span>
+      <button class="modal-manage" id="toggleManageUnit" type="button">
+        <i class="fa-solid fa-gear" aria-hidden="true"></i> จัดการ
+      </button>
+      <button class="modal-bulk-delete" id="deleteSelectedUnitBtn" type="button" hidden disabled>
+        ลบรายการที่เลือก
+      </button>
+    </div>
+
+    <div id="addUnitBox" class="type-add-form" hidden>
+      <input type="text" id="newUnitInput" placeholder="ชื่อหน่วยยา เช่น mg, mL, dose">
+      <button type="button" id="addUnitBtn" class="type-add-btn">เพิ่ม</button>
+    </div>
+
+    <div id="unitList" class="type-list">
+      <% if (validMedicineUnits.length) { %>
+        <% validMedicineUnits.forEach((unitItem) => { %>
+          <% const unitName = String(unitItem.name).trim(); %>
+          <div class="type-item" data-id="<%= unitItem._id %>" style="--type-color: #d7dbe5;">
+            <div class="type-row">
+              <div class="type-left">
+                <label class="type-info">
+                  <input type="checkbox" class="type-checkbox" aria-label="เลือกหน่วยยา">
+                  <span class="type-name"><%= unitName %></span>
+                </label>
+                <button class="type-edit" type="button" aria-label="แก้ไขหน่วยยา">
+                  <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="type-actions">
+                <button class="type-delete" data-id="<%= unitItem._id %>" type="button" aria-label="ลบหน่วยยา">
+                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div class="type-inline-editor" hidden>
+              <input type="text" class="type-inline-input" placeholder="แก้ไขชื่อหน่วยยา">
+              <button type="button" class="type-inline-save">บันทึก</button>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="type-item empty" data-empty="true">
+          <span>ยังไม่มีหน่วยยา</span>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div id="typeModalOverlay" class="medtype-overlay" hidden></div>
+<div id="typeModal" class="medtype-modal" hidden>
+  <div class="medtype-modal__header">
+    <h3 class="medtype-modal__title">จัดการประเภทยา</h3>
+    <button class="medtype-modal__close" id="closeTypeModal" type="button" aria-label="ปิด">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <div class="medtype-modal__body">
+    <div class="modal-topbar">
+      <a href="#" class="modal-link" id="toggleAddType">+เพิ่มประเภทยา</a>
+      <span class="modal-divider" aria-hidden="true"></span>
+      <button class="modal-manage" id="toggleManage" type="button">
+        <i class="fa-solid fa-gear" aria-hidden="true"></i> จัดการ
+      </button>
+      <button class="modal-bulk-delete" id="deleteSelectedTypeBtn" type="button" hidden disabled>
+        ลบรายการที่เลือก
+      </button>
+    </div>
+
+    <div id="addTypeBox" class="type-add-form" hidden>
+      <input type="text" id="newTypeInput" placeholder="ชื่อประเภทยา">
+      <div class="type-color-field">
+        <label for="newTypeColor">สีแท็บ</label>
+        <input type="color" id="newTypeColor" value="#8FB2F1">
+      </div>
+      <button type="button" id="addTypeBtn" class="type-add-btn">เพิ่ม</button>
+    </div>
+
+    <div id="typeList" class="type-list">
+      <% if (Array.isArray(medicinetypes) && medicinetypes.length) { %>
+        <% medicinetypes.forEach((type) => { %>
+          <% const typeColor = type.color || '#8FB2F1'; %>
+          <div class="type-item" data-id="<%= type._id %>" data-color="<%= typeColor %>" style="--type-color: <%= typeColor %>;">
+            <div class="type-row">
+              <div class="type-left">
+                <label class="type-info">
+                  <input type="checkbox" class="type-checkbox" aria-label="เลือกประเภท">
+                  <span class="type-swatch" aria-hidden="true"></span>
+                  <span class="type-name"><%= type.medtype %></span>
+                </label>
+                <button class="type-edit" type="button" aria-label="แก้ไขประเภท">
+                  <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="type-actions">
+                <button class="type-delete" data-id="<%= type._id %>" type="button" aria-label="ลบประเภท">
+                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div class="type-inline-editor" hidden>
+              <input type="text" class="type-inline-input" placeholder="แก้ไขชื่อประเภทยา">
+              <input type="color" class="type-inline-color" value="<%= typeColor %>" aria-label="เลือกสีประเภท">
+              <button type="button" class="type-inline-save">บันทึก</button>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="type-item empty" data-empty="true">
+          <span>ยังไม่มีประเภทยา</span>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

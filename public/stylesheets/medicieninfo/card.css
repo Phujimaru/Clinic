@@ -1,0 +1,11 @@
+.medicineinfo-card {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.medicineinfo-left {
+  width: 300px;
+  flex-shrink: 0;
+}

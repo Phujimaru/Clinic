@@ -1,0 +1,174 @@
+/* ===============================
+   FILTER / SEARCH
+=============================== */
+.medicines-page .filter-row {
+  --control-height: 44px;
+  --control-radius: 14px;
+  --surface-line: #d3dbe9;
+  --accent-line: #bed0f3;
+  --accent-bg: #e8f0ff;
+  --accent-text: #2c5fd8;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.medicines-page .filter-row--top {
+  margin: 24px 0 18px;
+}
+
+.medicines-page .search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--control-radius);
+  height: var(--control-height);
+  padding: 0 16px;
+  width: clamp(280px, 36vw, 500px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.medicines-page .search-box:focus-within {
+  border-color: #89a7e8;
+  box-shadow: 0 0 0 3px rgba(43, 97, 214, 0.12);
+}
+
+.medicines-page .search-box .material-symbols-outlined {
+  font-size: 22px;
+  color: #26364f;
+}
+
+.medicines-page .search-box input {
+  border: none;
+  outline: none;
+  font-size: 15px;
+  background: transparent;
+  width: 100%;
+  line-height: 1.2;
+  color: #1f2937;
+}
+
+.medicines-page .search-box input::placeholder {
+  color: #7d8798;
+}
+
+.medicines-page .filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accent-line);
+  color: var(--accent-text);
+  background: var(--accent-bg);
+  border-radius: 12px;
+  height: var(--control-height);
+  width: var(--control-height);
+  min-width: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.medicines-page .filter-btn .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.medicines-page .filter-btn.active {
+  background: #dfeaff;
+  border-color: #2f67e3;
+  color: #2453c7;
+}
+
+/* panel */
+.medicines-page .filter-panel {
+  display: none;
+  margin-top: 14px;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.medicines-page .filter-panel.show {
+  display: block;
+}
+
+.medicines-page .filter-panel .filter-row {
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  width: min(100%, calc(clamp(280px, 36vw, 500px) + var(--control-height) + 14px));
+}
+
+.medicines-page .filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  color: #6f6f6f;
+}
+
+.medicines-page .filter-group label {
+  font-size: 12px;
+}
+
+.medicines-page .filter-group select {
+  border: 1px solid var(--surface-line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.medicines-page .reset-btn {
+  align-self: flex-end;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.medicines-page .reset-btn:hover {
+  background: #dfeaff;
+}
+
+.medicines-page .reset-btn .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.medicines-page .reset-btn:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .medicines-page .search-box {
+    width: 100%;
+  }
+
+  .medicines-page .filter-panel .filter-row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .medicines-page .filter-group {
+    flex: 1 1 100%;
+  }
+
+  .medicines-page .filter-btn {
+    width: var(--control-height);
+    min-width: 0;
+    padding: 0;
+  }
+}

@@ -1,0 +1,27 @@
+.medicineinfo-page {
+  padding: 36px 48px 72px;
+  background: #ffffff;
+  color: #2b2b2b;
+  font-family: "Google Sans", sans-serif;
+}
+
+.medicineinfo-page .container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.breadcrumb {
+  font-size: 14px;
+  color: #6b6b6b;
+  margin-bottom: 28px;
+}
+
+.breadcrumb a {
+  color: #6b6b6b;
+  text-decoration: none;
+}
+
+.breadcrumb strong {
+  color: #2b2b2b;
+  font-weight: 600;
+}

@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการยา</title>
+
+  <link rel="stylesheet" href="/stylesheets/medicines/main-medicines.css">
+  <link rel="stylesheet" href="/stylesheets/medicines/medicine-stock.css">
+  <link rel="stylesheet" href="/stylesheets/medicines/medicine-main.css">
+  <link rel="stylesheet" href="/stylesheets/medicines/service-pos.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <section class="medicine-main">
+    <div class="container">
+      <div class="medicine-main-tabs" data-tabs>
+        <button class="medicine-main-tab is-active" type="button" data-tab-target="service">หน้าหลัก</button>
+        <button class="medicine-main-tab" type="button" data-tab-target="stock">คลังยา</button>
+        <button class="medicine-main-tab" type="button" data-tab-target="medicines">ข้อมูลยา</button>
+      </div>
+    </div>
+
+    <div class="medicine-main-panels">
+      <div class="medicine-main-panel is-active" data-tab-panel="service">
+        <%- include('./service/service.ejs') %>
+      </div>
+
+      <div class="medicine-main-panel" data-tab-panel="stock">
+        <%- include('./stock/medicine_stock.ejs') %>
+      </div>
+
+      <div class="medicine-main-panel" data-tab-panel="medicines">
+        <%- include('./medicine/medicines.ejs') %>
+      </div>
+    </div>
+  </section>
+
+  <script id="medicines-data" type="application/json">
+    <%- JSON.stringify(Array.isArray(medicines) ? medicines : []) %>
+  </script>
+  <script id="stock-lots-data" type="application/json">
+    <%- JSON.stringify(Array.isArray(stockLots) ? stockLots : []) %>
+  </script>
+  <script id="medicinetypes-data" type="application/json">
+    <%- JSON.stringify(Array.isArray(medicinetypes) ? medicinetypes : []) %>
+  </script>
+  <script id="initial-tab-data" type="application/json">
+    <%- JSON.stringify(initialTab || 'service') %>
+  </script>
+  <script>
+    window.__medicines = JSON.parse(
+      document.getElementById('medicines-data').textContent || '[]'
+    );
+    window.__initialStockLots = JSON.parse(
+      document.getElementById('stock-lots-data').textContent || '[]'
+    );
+    window.__medicinetypes = JSON.parse(
+      document.getElementById('medicinetypes-data').textContent || '[]'
+    );
+    window.__initialTab = JSON.parse(
+      document.getElementById('initial-tab-data').textContent || '"service"'
+    );
+    window.__stockApiBase = '/stock-medicine';
+  </script>
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('[data-tab-target]'));
+      const panels = Array.from(document.querySelectorAll('[data-tab-panel]'));
+      if (!buttons.length || !panels.length) return;
+
+      const activateTab = (tabName) => {
+        buttons.forEach((button) => {
+          const isActive = button.getAttribute('data-tab-target') === tabName;
+          button.classList.toggle('is-active', isActive);
+        });
+
+        panels.forEach((panel) => {
+          const isActive = panel.getAttribute('data-tab-panel') === tabName;
+          panel.classList.toggle('is-active', isActive);
+        });
+      };
+
+      const firstTab = buttons[0].getAttribute('data-tab-target');
+      const initialTab = window.__initialTab || firstTab;
+      activateTab(initialTab);
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const target = button.getAttribute('data-tab-target');
+          activateTab(target);
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      const probe = document.createElement('span');
+      probe.className = 'material-symbols-outlined';
+      probe.style.position = 'absolute';
+      probe.style.visibility = 'hidden';
+      probe.textContent = 'search';
+      document.body.appendChild(probe);
+
+      const fontFamily = String(window.getComputedStyle(probe).fontFamily || '');
+      const hasMaterialSymbols = /Material Symbols Outlined/i.test(fontFamily);
+      probe.remove();
+
+      if (hasMaterialSymbols) return;
+
+      const fallbackMap = {
+        search: '⌕',
+        sort: '↕',
+        refresh: '↻',
+        add_circle: '+',
+        settings: '⚙',
+        edit: '✎',
+        delete: '🗑',
+        close: '✕',
+        shopping_cart: '🛒',
+        arrow_forward_ios: '›'
+      };
+
+      document.querySelectorAll('.material-symbols-outlined').forEach((icon) => {
+        const key = String(icon.textContent || '').trim();
+        if (!fallbackMap[key]) return;
+        icon.textContent = fallbackMap[key];
+        icon.classList.add('material-symbols-fallback');
+      });
+    })();
+  </script>
+  <script src="/javascripts/medicine/medicine-stock.js"></script>
+  <script src="/javascripts/medicine/service-pos.js"></script>
+  <script type="module" src="/javascripts/medicine/medicines.js"></script>
+</body>
+</html>

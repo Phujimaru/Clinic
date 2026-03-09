@@ -1,0 +1,73 @@
+﻿<div id="medicineInfoModal" class="medicine-popup" aria-hidden="true">
+  <div class="medicine-popup__backdrop" data-info-modal-close></div>
+  <div class="medicine-popup__panel medicine-popup__panel--info" role="dialog" aria-modal="true" aria-labelledby="medicineInfoTitle">
+    <div class="medicine-info-shell">
+      <div class="medicine-info-type-layer">
+        <div class="medicine-info-content-card">
+          
+          <div class="medicine-info-tools">
+            <label class="medicine-active-switch" for="medicineInfoActiveSwitch">
+              เปิด/ปิด การใช้งาน  
+              <input id="medicineInfoActiveSwitch" class="medicine-active-switch__input" type="checkbox" data-info-active-switch>
+              <span class="medicine-active-switch__track" aria-hidden="true">
+                <span class="medicine-active-switch__thumb"></span>
+              </span>
+            </label>
+            <button class="medicine-info-tool-btn" type="button" title="Edit" data-info-edit>
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          </div>
+
+          <button class="medicine-popup__close" type="button" data-info-modal-close aria-label="Close">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+
+          <p id="medicineInfoType" class="medicine-info-type">ประเภท</p>
+
+          <div class="medicine-info-head">
+            <div class="medicine-info-image-wrap">
+              <img id="medicineInfoImage" src="/images/drug-bg.jpg" alt="Medicine image">
+            </div>
+
+            <div class="medicine-info-main">
+              <div class="medicine-info-rows">
+                <p class="medicine-info-line">
+                  <span class="medicine-info-label">ชื่อภาษาไทย</span>
+                  <span id="medicineInfoTitle" class="medicine-info-value">-</span>
+                </p>
+                <p class="medicine-info-line">
+                  <span class="medicine-info-label">ชื่อภาษาอังกฤษ</span>
+                  <span id="medicineInfoGenericEn" class="medicine-info-value">-</span>
+                </p>
+                <p class="medicine-info-line">
+                  <span class="medicine-info-label">ยี่ห้อ</span>
+                  <span id="medicineInfoBrand" class="medicine-info-value">-</span>
+                </p>
+                <p class="medicine-info-line">
+                  <span class="medicine-info-label">หน่วย/ปริมาตร</span>
+                  <span id="medicineInfoUnit" class="medicine-info-value">-</span>
+                </p>
+              </div>
+
+              <div class="medicine-info-section">
+                <h3>คำอธิบาย</h3>
+                <p id="medicineInfoDescription">-</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="medicine-info-footer">
+            <p id="medicineInfoUpdatedAt" class="medicine-info-updated" hidden>
+              <span class="medicine-info-label">แก้ไขครั้งล่าสุด</span>
+              <span class="medicine-info-value">-</span>
+            </p>
+            <button class="medicine-info-delete-btn" type="button" aria-label="Delete medicine" data-info-delete>
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

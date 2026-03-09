@@ -1,0 +1,65 @@
+/* ===============================
+   RESPONSIVE : MEDICINES PAGE
+================================ */
+@media (max-width: 1200px) {
+  .medicines-page .cards-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 992px) {
+  .medicines-page .cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .medicines-page .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .medicines-page .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===============================
+   RESPONSIVE : ADD MEDICINE PAGE
+================================ */
+@media (max-width: 980px) {
+  .addmedicine-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .upload-panel {
+    width: 100%;
+  }
+
+  .upload-box {
+    height: 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .btn {
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .select-with-action {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+}

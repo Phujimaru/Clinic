@@ -1,0 +1,234 @@
+﻿<section class="service-page">
+  <div class="container">
+    <%
+      const safeLots = Array.isArray(stockLots) ? stockLots : [];
+      const medicineMap = new Map(
+        (Array.isArray(medicines) ? medicines : []).map((medicine) => [String(medicine?._id || ''), medicine])
+      );
+      const stockByMedicine = new Map();
+      const normalizeServiceUnit = (rawUnit) => {
+        return 'ชิ้น';
+      };
+      const lotsOldestFirst = safeLots
+        .map((lot, index) => ({ lot, index }))
+        .sort((a, b) => {
+          const aRawTime = new Date(a.lot?.receivedAt || a.lot?.createdAt || 0).getTime();
+          const bRawTime = new Date(b.lot?.receivedAt || b.lot?.createdAt || 0).getTime();
+          const aTime = Number.isFinite(aRawTime) ? aRawTime : 0;
+          const bTime = Number.isFinite(bRawTime) ? bRawTime : 0;
+          return aTime - bTime || a.index - b.index;
+        })
+        .map((row) => row.lot);
+
+      lotsOldestFirst.forEach((lot) => {
+        const items = Array.isArray(lot?.items) ? lot.items : [];
+        items.forEach((item) => {
+          const medicineId = String(item?.medicineId || '').trim();
+          const quantity = Number(item?.quantity || 0);
+          if (!medicineId || quantity <= 0) return;
+
+          const medicine = medicineMap.get(medicineId) || {};
+          const medicineName = item?.medicineName || medicine?.genericNameTh || medicine?.genericNameEn || '-';
+          const medicineType = item?.medicineType || medicine?.medicineType || 'ไม่ระบุประเภท';
+          const medicineUnit = normalizeServiceUnit(medicine?.unit);
+          const medicineImage = item?.medicineImage || medicine?.image || '';
+          const unitCost = Number(item?.unitCost || 0);
+
+          if (!stockByMedicine.has(medicineId)) {
+            stockByMedicine.set(medicineId, {
+              medicineId,
+              medicineName,
+              medicineType,
+              medicineUnit,
+              medicineImage,
+              quantity: 0,
+              fifoUnitCost: null
+            });
+          }
+
+          const row = stockByMedicine.get(medicineId);
+          row.quantity += quantity;
+          if (row.fifoUnitCost === null) {
+            row.fifoUnitCost = unitCost;
+          }
+        });
+      });
+
+      const serviceStocks = Array.from(stockByMedicine.values())
+        .map((item) => ({
+          ...item,
+          fifoUnitCost: Number(item.fifoUnitCost || 0)
+        }))
+        .sort((a, b) => {
+          if (a.quantity === b.quantity) {
+            return String(a.medicineName || '').localeCompare(String(b.medicineName || ''), 'th');
+          }
+          return b.quantity - a.quantity;
+        });
+
+      const totalStockAmount = serviceStocks.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+      const medicineTypeList = Array.from(
+        new Set(serviceStocks.map((item) => String(item.medicineType || '').trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, 'th'));
+    %>
+
+    <div class="service-pos-layout" id="service-pos-root">
+      <div class="service-pos-main-shell">
+      <div class="service-pos-header">
+        <div>
+          <h2>ระบบค้าขายสินค้าประเภทยา</h2>
+          <p>ระบบอำนวยความสะดวกในการบริหารจัดการคลังยา</p>
+        </div>
+        <div class="service-kpi-row">
+          <article class="service-kpi-card">
+            <span>รายการยาที่มี</span>
+            <strong><%= Number(serviceStocks.length || 0).toLocaleString('th-TH') %></strong>
+          </article>
+          <article class="service-kpi-card">
+            <span>จำนวนคงเหลือในคลัง</span>
+            <strong><%= Number(totalStockAmount || 0).toLocaleString('th-TH') %></strong>
+          </article>
+        </div>
+      </div>
+
+      <div class="service-pos-left">
+        <div class="service-toolbar">
+          <label class="service-search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input id="serviceSearchInput" type="text" placeholder="ค้นหาชื่อยา หรือ ประเภทยา">
+          </label>
+          <button id="serviceOnlyLowBtn" type="button" class="service-soft-btn">แสดงเฉพาะใกล้หมด</button>
+        </div>
+
+        <div class="service-type-filter" id="serviceTypeFilter">
+          <button class="service-type-chip is-active" type="button" data-type-filter="all">ทั้งหมด</button>
+          <% medicineTypeList.forEach((typeName) => { %>
+            <button class="service-type-chip" type="button" data-type-filter="<%= typeName %>"><%= typeName %></button>
+          <% }) %>
+        </div>
+
+        <div class="service-product-grid" id="serviceProductGrid">
+          <% if (serviceStocks.length) { %>
+            <% serviceStocks.forEach((item) => { %>
+              <% const isLow = Number(item.quantity || 0) <= 10; %>
+              <article
+                class="service-product-card"
+                data-medicine-card
+                data-medicine-id="<%= item.medicineId %>"
+                data-name="<%= item.medicineName %>"
+                data-type="<%= item.medicineType %>"
+                data-unit="<%= item.medicineUnit %>"
+                data-stock="<%= Number(item.quantity || 0) %>"
+                data-price="<%= Number(item.fifoUnitCost || 0).toFixed(2) %>"
+                data-image="<%= item.medicineImage || '/images/drug-bg.jpg' %>"
+                data-low="<%= isLow ? '1' : '0' %>">
+                <div class="service-product-top">
+                  <% if (isLow) { %>
+                    <span class="service-badge service-badge--low service-badge--top">ใกล้หมด</span>
+                  <% } else { %>
+                    <span class="service-badge service-badge--ok service-badge--top">พร้อมขาย</span>
+                  <% } %>
+                  <img
+                    src="<%= item.medicineImage || '/images/drug-bg.jpg' %>"
+                    alt="<%= item.medicineName || 'ยา' %>"
+                    onerror="this.src='/images/drug-bg.jpg'">
+                  <span class="service-product-stock"><%= Number(item.quantity || 0).toLocaleString('th-TH') %> <%= item.medicineUnit || '' %></span>
+                </div>
+                <div class="service-product-body">
+                  <h3><%= item.medicineName || '-' %></h3>
+                  <div class="service-product-meta">
+                    <span><%= item.medicineType || 'ไม่ระบุประเภท' %></span>
+                    <span>คงเหลือรวม <%= Number(item.quantity || 0).toLocaleString('th-TH') %> <%= item.medicineUnit || '' %></span>
+                    <span>ต้นทุนล็อตเก่าสุด <%= Number(item.fifoUnitCost || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %> บาท</span>
+                  </div>
+                  <div class="service-product-actions">
+                    <div class="service-qty-control">
+                      <button type="button" data-qty-step="-1">-</button>
+                      <input type="number" min="1" max="<%= Number(item.quantity || 0) %>" value="1" data-qty-input>
+                      <button type="button" data-qty-step="1">+</button>
+                    </div>
+                    <button type="button" class="service-add-btn" data-add-cart>เพิ่ม</button>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="service-empty-state">ยังไม่พบสต็อกยาในระบบ</div>
+          <% } %>
+        </div>
+      </div>
+      </div>
+
+      <aside class="service-pos-cart">
+        <section class="service-customer-box" id="serviceCustomerSection">
+          <h4>ข้อมูลลูกค้า</h4>
+          <div class="service-customer-grid">
+            <label>
+              ชื่อ
+              <input type="text" id="serviceCustomerFirstName" placeholder="ชื่อ" autocomplete="given-name">
+            </label>
+            <label>
+              นามสกุล
+              <input type="text" id="serviceCustomerLastName" placeholder="นามสกุล" autocomplete="family-name">
+            </label>
+          </div>
+          <label>
+            ช่องทางการติดต่อ
+            <input type="text" id="serviceCustomerContact" placeholder="เบอร์โทร / Line / Facebook" autocomplete="tel">
+          </label>
+          <div class="service-customer-actions">
+            <button type="button" id="serviceConfirmCustomerBtn">ยืนยันข้อมูลลูกค้า</button>
+          </div>
+          <p class="service-customer-status" id="serviceCustomerStatus">ยังไม่ยืนยันข้อมูลลูกค้า</p>
+          <div class="service-lock-banner" id="serviceLockBanner">
+            <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+            <p>กรุณากรอกชื่อ นามสกุล และช่องทางติดต่อให้ครบก่อนเลือกยา</p>
+          </div>
+        </section>
+
+        <div id="serviceCartSection" hidden>
+          <div class="service-cart-topbar">
+            <div class="service-customer-pill" id="serviceCustomerPill"></div>
+            <button type="button" id="serviceResetCustomerBtn" class="service-edit-customer-btn">แก้ไขข้อมูลผู้ซื้อ</button>
+          </div>
+          <header>
+            <h3>ตะกร้ายา</h3>
+            <button type="button" id="serviceClearCartBtn">ล้างรายการยา</button>
+          </header>
+
+          <div class="service-cart-list" id="serviceCartList">
+            <div class="service-cart-empty">ยังไม่มีรายการยาที่เลือก </div>
+          </div>
+
+          <div class="service-payment-box">
+            <label>
+              รับเงินมา (บาท)
+              <input type="number" min="0" value="0" id="serviceTenderedInput">
+            </label>
+          </div>
+
+          <div class="service-summary">
+            <div><span>ยอดรวม</span><strong id="serviceSubtotalText">0.00</strong></div>
+            <div class="service-summary-total"><span>ยอดสุทธิ</span><strong id="serviceGrandTotalText">0.00</strong></div>
+            <div><span>เงินทอน</span><strong id="serviceChangeText">0.00</strong></div>
+          </div>
+
+          <button type="button" class="service-checkout-btn" id="serviceCheckoutBtn">ยืนยันจ่ายยา</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="service-modal" id="serviceConfirmModal" aria-hidden="true">
+      <div class="service-modal-backdrop" data-close-confirm-modal></div>
+      <div class="service-modal-panel">
+        <h3>ยืนยันการจ่ายยา</h3>
+        <p>คุณยืนยันที่จะจ่ายยาใช่หรือไม่</p>
+        <div class="service-modal-actions">
+          <button type="button" class="service-modal-btn is-ghost" data-close-confirm-modal>ยกเลิก</button>
+          <button type="button" class="service-modal-btn is-primary" id="serviceConfirmCheckoutBtn">ตกลง</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,118 @@
+<section class="medicine-stock-page">
+  <div class="container">
+    <div class="page-header-card">
+      <div>
+        <div class="page-header-title">ล็อตยา</div>
+        <div class="page-header-desc">ติดตามการรับเข้าและสรุปรายการคลังยา</div>
+      </div>
+    </div>
+
+    <div class="stock-layout">
+      <div class="stock-main">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label>วันที่รับเข้า</label>
+            <input id="stockDateFilterInput" class="filter-input" type="text" placeholder="วัน/เดือน/ปี" inputmode="numeric">
+          </div>
+          <div class="filter-group filter-group--condition">
+            <label>เงื่อนไข</label>
+            <div class="condition-controls">
+              <select id="stockSortFieldSelect" class="filter-input">
+                <option value="received">วันเวลารับเข้า</option>
+                <option value="expiry">วันหมดอายุ</option>
+              </select>
+              <button id="stockSortDirectionBtn" class="sort-direction-btn" type="button" title="สลับการเรียง">
+                <span class="material-symbols-outlined" aria-hidden="true">sort</span>
+              </button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>เลขล็อต</label>
+            <input id="stockLotFilterInput" class="filter-input" type="text" placeholder="เช่น L00011">
+          </div>
+          <button class="refresh-btn" type="button" title="รีเฟรช">
+            <span class="material-symbols-outlined">refresh</span>
+          </button>
+          <div class="actions-row">
+            <button class="add-stock-btn" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+              เพิ่มล็อตยา
+            </button>
+            <button class="manage-btn" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+              จัดการ
+            </button>
+          </div>
+          <div class="edit-actions">
+            <div class="selected-label">เลือกแล้ว <span class="selected-count">0</span> รายการ</div>
+            <button class="edit-action delete-selected-btn" type="button" disabled>ลบที่เลือก</button>
+            <button class="edit-action delete-all-btn" type="button">ลบทั้งหมด</button>
+            <button class="edit-action cancel-edit-btn" type="button">ยกเลิก</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th class="col-check">
+                  <input type="checkbox" aria-label="เลือกทั้งหมด">
+                </th>
+                <th>รหัสล็อต</th>
+                <th>วันที่รับ</th>
+                <th>จำนวนทั้งหมด</th>
+                <th>ราคารวม</th>
+                <th class="col-actions">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody">
+              <% if (Array.isArray(stockLots) && stockLots.length) { %>
+                <% stockLots.forEach((lot) => { %>
+                  <tr>
+                    <td class="col-check"><input type="checkbox" aria-label="เลือกล็อตยา"></td>
+                    <td><%= lot.lotNo || '-' %></td>
+                    <td><%= lot.receivedDate || '-' %></td>
+                    <td><%= Number(lot.itemCount || 0).toLocaleString('th-TH') %></td>
+                    <td><%= Number(lot.totalPrice || 0).toLocaleString('th-TH') %></td>
+                    <td class="col-actions">-</td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr>
+                  <td colspan="6" style="text-align:center; padding: 18px 8px;">ยังไม่มีข้อมูลล็อตยา</td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="replenish-panel">
+        <div class="replenish-panel-header">ยาที่จำเป็นต้องเพิ่มเข้า</div>
+        <div class="replenish-panel-body" id="replenishPanelBody">
+          <div class="replenish-empty">ไม่มีชนิดยาที่จำเป็นต้องเติมเข้าคลังตอนนี้</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <%- include('./medicine_stockinfo.ejs') %>
+  <%- include('./eidit_stock.ejs') %>
+
+  <div id="stockDeleteModal" class="delete-modal" aria-hidden="true">
+    <div class="delete-modal__backdrop" data-stock-delete-modal-close></div>
+    <div class="delete-modal__panel" role="dialog" aria-modal="true">
+      <button class="delete-modal__close" data-stock-delete-modal-close type="button" aria-label="ปิด">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+      <h3 class="delete-modal__title">ยืนยันการลบ</h3>
+      <p class="delete-modal__text">
+        คุณต้องการลบล็อตยาที่เลือกใช่หรือไม่ ข้อมูลจะไม่สามารถกู้คืนได้
+      </p>
+      <div class="delete-modal__actions">
+        <button class="delete-modal__btn" type="button" data-stock-delete-modal-close>ยกเลิก</button>
+        <button id="confirmStockDelete" class="delete-modal__btn delete-modal__btn--danger" type="button">ลบ</button>
+      </div>
+    </div>
+  </div>
+</section>

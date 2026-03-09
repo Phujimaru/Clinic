@@ -1,0 +1,153 @@
+﻿<section class="medicines-page">
+  <div class="container">
+    <div class="page-header-card">
+      <div class="page-header-title">ข้อมูลยา</div>
+      <div class="page-header-desc">รายการยาและเวชภัณฑ์ทั้งหมดในคลินิก</div>
+    </div>
+
+    <div class="category-tabs" role="tablist" aria-label="ประเภทการแสดงผลยา">
+      <button class="category active" type="button" data-type-filter="all">ทั้งหมด</button>
+      <% if (Array.isArray(medicinetypes) && medicinetypes.length) { %>
+        <% medicinetypes.forEach((type) => { %>
+          <% const categoryTypeName = String(type?.medtype || '').trim(); %>
+          <% if (!categoryTypeName) return; %>
+          <button class="category" type="button" data-type-filter="<%= categoryTypeName %>"><%= categoryTypeName %></button>
+        <% }) %>
+      <% } %>
+    </div>
+    <div class="divider" aria-hidden="true"></div>
+
+    <div class="filter-row filter-row--top">
+      <div class="search-box">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input id="medicineSearchInput" type="text" placeholder="ค้นหาชื่อยา">
+      </div>
+
+      <button class="filter-btn" id="toggleFilterBtn" type="button" title="กรองข้อมูล" aria-label="กรองข้อมูล">
+        <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+      </button>
+      <div class="actions-row">
+        <button id="openAddMedicineModal" class="add-btn" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+          เพิ่มยา
+        </button>
+        <div class="settings-dropdown" aria-label="ตั้งค่าข้อมูลยา">
+          <button id="medicineSettingsToggle" class="settings-btn" type="button" aria-haspopup="true" aria-expanded="false">
+            ตั้งค่าข้อมูลยา
+            <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="medicineSettingsMenu" class="settings-menu" role="menu" hidden>
+            <button id="quickOpenTypeModal" class="settings-menu-item" type="button" role="menuitem">จัดการประเภทยา</button>
+            <button id="quickOpenUnitModal" class="settings-menu-item" type="button" role="menuitem">จัดการหน่วยยา</button>
+            <button id="quickOpenBrandnameModal" class="settings-menu-item" type="button" role="menuitem">จัดการยี่ห้อยา</button>
+          </div>
+        </div>
+        <button class="manage-btn" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          จัดการ
+        </button>
+      </div>
+
+      <div class="edit-actions">
+        <div class="selected-label">เลือกแล้ว <span class="selected-count">0</span> รายการ</div>
+        <button class="edit-action delete-selected-btn" type="button" disabled>ลบที่เลือก</button>
+        <button class="edit-action delete-all-btn" type="button">ลบทั้งหมด</button>
+        <button class="edit-action cancel-edit-btn" type="button">ยกเลิก</button>
+      </div>
+    </div>
+
+    <div id="filterPanel" class="filter-panel">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label>ประเภท</label>
+          <select id="typeFilterSelect">
+            <option value="all">ทั้งหมด</option>
+            <% if (Array.isArray(medicinetypes) && medicinetypes.length) { %>
+              <% medicinetypes.forEach((type) => { %>
+                <% const typeName = String(type?.medtype || '').trim(); %>
+                <% if (!typeName) return; %>
+                <option value="<%= typeName %>"><%= typeName %></option>
+              <% }) %>
+            <% } %>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>ผู้ผลิต</label>
+          <select id="brandFilterSelect">
+            <option value="all">ทั้งหมด</option>
+            <% const medicineBrandNames = [...new Set((Array.isArray(medicines) ? medicines : []).map((medicine) => String(medicine?.brandName || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th')); %>
+            <% medicineBrandNames.forEach((brandName) => { %>
+              <option value="<%= brandName %>"><%= brandName %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>สถานะ</label>
+          <select id="statusFilterSelect">
+            <option value="all">ทั้งหมด</option>
+            <option value="active">เปิดใช้งาน</option>
+            <option value="inactive">ปิดใช้งาน</option>
+          </select>
+        </div>
+        <button id="resetFilterBtn" class="reset-btn" type="button" title="ล้างตัวกรอง" aria-label="ล้างตัวกรอง">
+          <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <% const typeColorMap = new Map((Array.isArray(medicinetypes) ? medicinetypes : []).map((type) => [String(type.medtype || '').trim(), type.color || '#8FB2F1'])); %>
+      <% if (medicines && medicines.length) { %>
+        <% medicines.forEach((medicine) => { %>
+          <% const typeName = medicine.medicineType || medicine.medicineTypeLabel || 'ไม่ระบุประเภท'; %>
+          <% const typeColor = typeColorMap.get(String(typeName || '').trim()) || '#8FB2F1'; %>
+          <% const medicineNameTh = medicine.genericNameTh || ''; %>
+          <% const medicineNameEn = medicine.genericNameEn || ''; %>
+          <% const medicineBrandName = medicine.brandName || ''; %>
+          <article class="medicine-card <%= medicine.isActive === false ? 'is-inactive' : '' %>" data-href="/medicines/<%= medicine._id %>"
+            data-medicine-id="<%= medicine._id %>"
+            data-type-name="<%= typeName %>"
+            data-name-th="<%= medicineNameTh %>"
+            data-name-en="<%= medicineNameEn %>"
+            data-brand-name="<%= medicineBrandName %>"
+            data-is-active="<%= medicine.isActive === false ? 'false' : 'true' %>"
+            data-type-color="<%= typeColor %>"
+            style="--type-color: <%= typeColor %>;">
+            <input class="card-checkbox" type="checkbox" aria-label="เลือกยา">
+            <div class="card-thumb">
+              <img src="<%= medicine.image || '/images/drug-bg.jpg' %>"
+                alt="<%= medicine.genericNameTh || medicine.genericNameEn || 'รูปยา' %>"
+                onerror="this.src='/images/drug-bg.jpg'">
+              <span class="card-tag"><%= typeName %></span>
+            </div>
+            <div class="card-body">
+              <h3><%= medicine.genericNameTh || medicine.genericNameEn || 'ชื่อยา' %></h3>
+              <p><%= medicine.brandName || 'ไม่ระบุชื่อการค้า' %></p>
+            </div>
+          </article>
+        <% }) %>
+      <% } %>
+      <div id="emptyNoMedicineBase" class="empty-state" <%= medicines && medicines.length ? 'hidden' : '' %>>ยังไม่มีข้อมูลยา</div>
+      <div id="emptyNoMedicineInType" class="empty-state" hidden>ไม่พบข้อมูลยาตามตัวกรอง</div>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="delete-modal" aria-hidden="true">
+    <div class="delete-modal__backdrop" data-modal-close></div>
+    <div class="delete-modal__panel" role="dialog" aria-modal="true">
+      <button class="delete-modal__close" data-modal-close type="button" aria-label="ปิด">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+      <h3 class="delete-modal__title">ยืนยันการลบ</h3>
+      <p class="delete-modal__text">
+        คุณต้องการลบรายการยาที่เลือกใช่หรือไม่ ข้อมูลจะไม่สามารถกู้คืนได้
+      </p>
+      <div class="delete-modal__actions">
+        <button class="delete-modal__btn" type="button" data-modal-close>ยกเลิก</button>
+        <button id="confirmDelete" class="delete-modal__btn delete-modal__btn--danger" type="button">ลบ</button>
+      </div>
+    </div>
+  </div>
+  <%- include('./medicieninfo.ejs') %>
+  <%- include('./editmedicine.ejs') %>
+</section>

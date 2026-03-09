@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สรุปใบเสร็จ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/stylesheets/medicines/service-receipt.css">
+</head>
+<body>
+  <main class="receipt-page">
+    <div class="receipt-shell">
+      <div class="receipt-toolbar">
+        <a href="/medicines/service" class="receipt-back-btn">กลับหน้าจ่ายยา</a>
+        <button type="button" id="receiptDownloadBtn" class="receipt-download-btn">โหลดเป็น JPG</button>
+      </div>
+
+      <section class="receipt-card" id="receiptCard">
+        <header class="receipt-header">
+          <h1>ใบเสร็จการจ่ายยา</h1>
+          <p id="receiptMetaText">-</p>
+        </header>
+
+        <div class="receipt-customer" id="receiptCustomerText">-</div>
+
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>รายการยา</th>
+              <th>จำนวน</th>
+              <th>ราคาต่อหน่วย</th>
+              <th>รวม</th>
+            </tr>
+          </thead>
+          <tbody id="receiptTableBody"></tbody>
+        </table>
+
+        <div class="receipt-summary">
+          <div><span>ยอดสุทธิ</span><strong id="receiptGrandTotalText">0.00</strong></div>
+          <div><span>รับเงิน</span><strong id="receiptTenderedText">0.00</strong></div>
+          <div><span>เงินทอน</span><strong id="receiptChangeText">0.00</strong></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/javascripts/medicine/service-receipt.js"></script>
+</body>
+</html>

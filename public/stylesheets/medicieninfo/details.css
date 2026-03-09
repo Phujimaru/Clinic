@@ -1,0 +1,59 @@
+.medicine-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.medicine-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.medicine-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.medicine-label {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: #6b6b6b;
+}
+
+.medicine-title {
+  margin: 0 0 16px;
+  font-size: 32px;
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.medicine-subtitle {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #2b2b2b;
+}
+
+.medicine-brand {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #2b2b2b;
+}
+
+.medicine-updated {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #6b6b6b;
+}
+
+/* description */
+.medicine-description-block {
+  margin-top: 24px;
+}
+
+.medicine-description {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #2b2b2b;
+}

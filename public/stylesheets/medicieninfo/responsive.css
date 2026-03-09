@@ -1,0 +1,28 @@
+@media (max-width: 900px) {
+  .medicineinfo-page {
+    padding: 24px 20px 48px;
+  }
+
+  .medicineinfo-card {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .medicineinfo-left {
+    width: 100%;
+  }
+
+  .medicine-image {
+    width: 100%;
+    max-width: 360px;
+    height: 260px;
+  }
+
+  .medicine-header {
+    flex-direction: column;
+  }
+
+  .edit-btn {
+    align-self: flex-end;
+  }
+}

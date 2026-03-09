@@ -1,0 +1,57 @@
+<div id="stockModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" type="button" data-modal-close aria-label="ปิด">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+
+    <div class="modal-header">
+      <h2>เพิ่มล็อตยา</h2>
+      <div class="modal-item-controls">
+        <button class="modal-item-manage-btn" type="button">จัดการ</button>
+        <div class="modal-item-edit-actions">
+          <div class="modal-item-selected-label">เลือกแล้ว <span class="modal-item-selected-count">0</span> รายการ</div>
+          <button class="modal-item-delete-selected-btn" type="button" disabled>ลบที่เลือก</button>
+          <button class="modal-item-delete-all-btn" type="button">ลบทั้งหมด</button>
+          <button class="modal-item-cancel-btn" type="button">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-table">
+      <table>
+        <thead>
+          <tr>
+            <th class="modal-col-check">
+              <input id="modalItemsCheckAll" type="checkbox" aria-label="เลือกทั้งหมด">
+            </th>
+            <th>#</th>
+            <th>ชื่อยา</th>
+            <th>ประเภท</th>
+            <th>วันหมดอายุ</th>
+            <th>ราคา</th>
+            <th>จำนวน</th>
+            <th>รวม</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="stockItemsBody"></tbody>
+      </table>
+      <button class="add-row-btn" type="button">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        เพิ่มรายการ
+      </button>
+    </div>
+
+    <div class="modal-summary">
+      <div>จำนวนทั้งหมด: <strong><span id="summaryItems">0</span> ชิ้น</strong></div>
+      <div>ราคารวม: <strong><span id="summaryTotal">0</span> บาท</strong></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="modal-delete-lot" type="button" hidden>ลบล็อตยา</button>
+      <button class="modal-cancel" type="button" data-modal-close>ยกเลิก</button>
+      <button class="modal-save" type="button">บันทึก</button>
+    </div>
+  </div>
+</div>

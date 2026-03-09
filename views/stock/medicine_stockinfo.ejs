@@ -1,0 +1,46 @@
+<div id="stockInfoModal" class="modal stock-info-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-info-modal-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="stockInfoModalTitle">
+    <button class="modal-close" type="button" data-info-modal-close aria-label="ปิด">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+
+    <div class="stock-info-card">
+      <div class="stock-info-header-main">
+        <div>
+          <p class="stock-info-label">รายละเอียดล็อตยา</p>
+          <div id="stockInfoModalTitle" class="stock-info-title">รหัสล็อต : -</div>
+        </div>
+        <div class="stock-info-actions">
+          <button id="stockInfoEditBtn" class="icon-btn stock-info-edit-btn" type="button" title="แก้ไขล็อตยา">
+            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+          </button>
+          <button id="stockInfoDeleteBtn" class="icon-btn stock-info-delete-btn" type="button" title="ลบล็อตยา">
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stock-info-meta">
+        <div class="stock-info-meta-item">
+          <span>วันที่รับเข้า</span>
+          <strong id="stockInfoReceivedDate">-</strong>
+        </div>
+        <div class="stock-info-meta-item">
+          <span>เวลาที่รับ</span>
+          <strong id="stockInfoReceivedTime">-</strong>
+        </div>
+        <div class="stock-info-meta-item">
+          <span>จำนวนทั้งหมด</span>
+          <strong><span id="stockInfoItemCount">0</span> ชิ้น</strong>
+        </div>
+        <div class="stock-info-meta-item stock-info-meta-item--accent">
+          <span>ราคารวม</span>
+          <strong><span id="stockInfoTotalPrice">0</span> บาท</strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="stockInfoGrid" class="stock-info-grid"></div>
+  </div>
+</div>

@@ -1,0 +1,144 @@
+/* ===============================
+   CARDS GRID
+=============================== */
+.medicines-page .cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px;
+}
+
+/* empty state (ใน HTML มี) */
+.medicines-page .empty-state {
+  grid-column: 1 / -1;
+  padding: 80px 24px;
+  border: 1px dashed #d1d5db;
+  border-radius: 14px;
+  color: #6b7280;
+  text-align: center;
+  background: #fff;
+}
+
+/* การ์ด */
+.medicines-page .medicine-card {
+  --type-color: #8fb2f1;
+  --type-color-soft: color-mix(in srgb, var(--type-color) 25%, #ffffff);
+  --type-color-strong: color-mix(in srgb, var(--type-color) 80%, #1f2937);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  border-radius: 14px;
+  padding: 8px;
+  background: linear-gradient(180deg, var(--type-color-soft), #ffffff 80%);
+  border: 1.5px solid color-mix(in srgb, var(--type-color) 22%, #d1d5db);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.medicines-page .medicine-card:hover {
+  border-color: var(--type-color);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+/*ไม่แสดงหน้าแก้ไขยา*/
+.medicines-page.edit-mode .medicine-card:hover {
+  transform: none;
+}
+
+/* ===============================
+   THUMB
+=============================== */
+.medicines-page .card-thumb {
+  background: #d6d6d6;
+  border-radius: 12px;
+
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+
+  position: relative;
+  overflow: hidden;
+  
+/* สำหรับรูปภาพ */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.medicines-page .card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.medicines-page .card-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: color-mix(in srgb, var(--type-color) 22%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--type-color) 38%, #ffffff);
+  color: var(--type-color-strong);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* selection */
+.medicines-page .medicine-card.is-selected {
+  outline: 2px solid #34c3c1;
+  outline-offset: 2px;
+}
+
+.medicines-page .card-checkbox {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: none;
+  transform: scale(1.6);
+  cursor: pointer;
+}
+
+.medicines-page.edit-mode .card-checkbox {
+  display: block;
+}
+
+.medicines-page .medicine-card.is-selected .card-thumb {
+  filter: brightness(0.85);
+}
+
+/* text */
+.medicines-page .card-body h3 {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.medicines-page .card-body p {
+  font-size: 13px;
+  color: #6f6f6f;
+}
+
+/* inactive medicine appearance */
+.medicines-page .medicine-card.is-inactive .card-tag {
+  background: #e5e7eb;
+  border-color: #cbd5e1;
+  color: #4b5563;
+}
+
+.medicines-page .medicine-card.is-inactive {
+  background: linear-gradient(180deg, #f3f4f6 0%, #ffffff 100%);
+  border-color: #d1d5db;
+}
+
+.medicines-page .medicine-card.is-inactive .card-thumb img {
+  filter: grayscale(100%) brightness(0.82) saturate(70%);
+}
+
+.medicines-page .medicine-card.is-inactive:hover {
+  border-color: #9ca3af;
+}
